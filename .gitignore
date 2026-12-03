@@ -11,3 +11,6 @@ gocafe_frontend.zip
 interfaz.png
 diseño.png
 cafes.jpg
+
+# Respaldos de la base de datos: datos reales del negocio, nunca al repo.
+backups/

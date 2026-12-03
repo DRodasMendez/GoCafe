@@ -44,6 +44,15 @@ Una vez hecha la puesta en marcha, para encender el sistema basta con ejecutar *
 
 **Desde una tablet o celular:** con la computadora encendida y en el mismo Wi-Fi, abrir `http://<IP-de-la-computadora>:5173`; el script muestra la dirección exacta al terminar. Vite escucha en la red local y reenvía `/api` al backend (ver `frontend/vite.config.ts`), así que no hace falta configurar nada en el dispositivo.
 
+
+## Respaldos de la base de datos
+- **Respaldar:** doble clic en **`respaldar-gocafe.bat`**. Guarda `backups\gocafe_AAAA-MM-DD_HHMMSS.dump`, comprueba que el archivo se pueda leer y borra los de más de 30 días. Si Docker está apagado, lo enciende. Todo queda anotado en `backups\respaldos.log`.
+- **Copia fuera de la computadora:** define `BACKUP_COPIA_DIR` en el `.env` de la raíz (por ejemplo una carpeta de OneDrive) y cada respaldo se copia también ahí. Sin eso, si se daña el disco se pierden la base y los respaldos a la vez.
+- **Automático:** ejecuta una sola vez `powershell -ExecutionPolicy Bypass -File scripts\programar-respaldo.ps1` desde la raíz del repo. Crea la tarea de Windows "GoCafe - Respaldo diario", que respalda todos los días a las 21:00; si la PC está apagada a esa hora, el respaldo se hace al encenderla.
+- **Restaurar:** cierra la ventana "GoCafe - Backend" y haz doble clic en **`restaurar-gocafe.bat`**. Elige el respaldo de la lista y escribe `SI`. Antes de reemplazar nada guarda un respaldo del estado actual (`..._antes-de-restaurar.dump`), por si hay que deshacerlo.
+- Para probar un respaldo sin tocar la base real: `powershell -ExecutionPolicy Bypass -File scripts\restaurar-db.ps1 -Archivo backups\<archivo>.dump -Base gocafe_prueba -Forzar`.
+- **Nunca** uses "Reset to factory defaults" en Docker Desktop ni `docker compose down -v` sin un respaldo reciente: los dos borran el volumen con todos los datos.
+
 ## Por qué así, y no de otra forma
 - **Docker solo para Postgres**: es la única pieza que, si no se dockeriza, obliga a instalar y versionar a mano un motor de base de datos en cada máquina. El backend y el frontend corren nativos con `npm run dev` porque así el hot-reload es más rápido, sobre todo en Windows.
 - **`package-lock.json` va commiteado** en ambos proyectos — usa `npm ci` en vez de `npm install` si quieres una instalación estrictamente igual a la del lockfile (por ejemplo en CI).
